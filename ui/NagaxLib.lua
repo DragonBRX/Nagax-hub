@@ -303,7 +303,9 @@ end)
 -- ── Body ─────────────────────────────────────────────────────
 local body = Instance.new("Frame")
 body.Name             = "Body"
-body.Size             = UDim2.new(1,0, 1,-HEADER_H)
+-- Keep the whole interactive body above the bottom status bar.
+-- Previously the body extended behind StatusBar, cutting the last control/tab.
+body.Size             = UDim2.new(1,0, 1,-(HEADER_H + STATUS_H))
 body.Position         = UDim2.new(0,0, 0,HEADER_H)
 body.BackgroundTransparency = 1
 body.ClipsDescendants = true
