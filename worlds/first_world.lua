@@ -27608,6 +27608,25 @@ end)
 tbl14.weapon = tbl13.Pick(ui.Section, "Weapon", "Vũ Khí", "FarmWeapon", { "Melee", "Sword", "Blox Fruit", "Gun" }, "Melee", function(arg)
 str = arg
 fn11()
+
+-- Equip the selected farm weapon immediately.
+-- The game exposes fruit tools as WeaponType = "Demon Fruit",
+-- while the UI calls the option "Blox Fruit".
+task.spawn(function()
+local equipType = arg == "Blox Fruit" and "Demon Fruit" or arg
+local ok, result = pcall(fn7, equipType)
+if not ok then
+warn("[Nagax Hub] Auto equip failed for " .. tostring(arg) .. ": " .. tostring(result))
+return
+end
+
+-- fn7 returns false when it has just equipped a normal Tool.
+-- Recheck once so NoHold/EquipEvent based weapons also settle correctly.
+if result == false then
+task.wait(0.08)
+pcall(fn7, equipType)
+end
+end)
 end)
 local Players
 Players = game:GetService("Players")
