@@ -1,28 +1,35 @@
 # Nagax Hub
 
-Nagax Hub dividido por Mundo para evitar baixar e inicializar o script monolítico inteiro em toda execução.
+Nagax Hub is split by **World** so the executor does not download and initialize the full monolithic script on every run.
 
-## Executar
+## Execute
 
 ```lua
 loadstring(game:HttpGet("https://raw.githubusercontent.com/DragonBRX/Nagax-hub/main/loader.lua"))()
 ```
 
-O `loader.lua` detecta o Mundo atual e baixa somente:
-- `mundos/primeiro_mundo.lua`
-- `mundos/segundo_mundo.lua`
-- `mundos/terceiro_mundo.lua`
+The loader detects the current World and downloads only one build:
 
-Quando **Farm Level** desbloqueia ou troca de Mundo, o loader é enfileirado no teleport e escolhe automaticamente o build correto no servidor seguinte.
+- `worlds/first_world.lua`
+- `worlds/second_world.lua`
+- `worlds/third_world.lua`
 
-## Divisão
+When **Farm Level** unlocks or travels to another World, the loader is queued on teleport and automatically loads the correct build on the next server.
 
-**Compartilhado:** movimento, combate, quest, weapon, stats, configuração e Farm Level.
+## Shared systems
 
-**Primeiro Mundo:** nível 1–699, unlock do Segundo Mundo, bosses/itens locais e Island Secrets/Secret Levels 2800–3000.
+Movement, combat, quest selection, weapon handling, stats, configuration and **Farm Level** remain available across all Worlds.
 
-**Segundo Mundo:** nível 700–1499, Raids/Awakening, Race V2/V3, Cyborg/Ghoul, Factory e cadeia de unlock do Terceiro Mundo.
+## First World
 
-**Terceiro Mundo:** nível 1500–2800 no grind comum, Submerged 2600–2800, Sea Danger/Sea Events, Leviathan, Prehistoric, Race V4, Temple/Mirage e Dojo/Draco.
+Level 1–699 progression, Second World unlock flow, First World bosses/items and Island Secrets / Secret Levels.
 
-A base original usada para gerar os builds é a `v4.1.9_PROGRESSIVE_SEA_FARM`.
+## Second World
+
+Level 700–1499 progression, Raids/Awakening, Race V2/V3, Cyborg/Ghoul, Factory and Third World unlock progression.
+
+## Third World
+
+Level 1500+ progression, Submerged content, Sea Danger/Sea Events, Leviathan, Prehistoric, Race V4, Temple/Mirage and Dojo/Draco.
+
+The original v4.1.9 source is preserved under `fonte/`.
