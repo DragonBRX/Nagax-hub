@@ -1,8 +1,7 @@
 -- Nagax Hub | World Loader
 -- Downloads only the build for the current World.
 
-local BASE = "https://raw.githubusercontent.com/DragonBRX/Nagax-hub/main/"
-local LOADER_URL = BASE .. "loader.lua"
+local LOADER_URL = "https://raw.githubusercontent.com/DragonBRX/Nagax-hub/main/loader.lua"
 
 local function detectWorld()
     local rs = game:GetService("ReplicatedStorage")
@@ -24,9 +23,9 @@ local function detectWorld()
 end
 
 local files = {
-    Sea1 = "worlds/first_world.lua",
-    Sea2 = "worlds/second_world.lua",
-    Sea3 = "worlds/third_world.lua",
+    Sea1 = "https://raw.githubusercontent.com/DragonBRX/Nagax-hub/main/worlds/first_world.lua",
+    Sea2 = "https://raw.githubusercontent.com/DragonBRX/Nagax-hub/main/worlds/second_world.lua",
+    Sea3 = "https://raw.githubusercontent.com/DragonBRX/Nagax-hub/main/worlds/third_world.lua",
 }
 
 local labels = {Sea1 = "First World", Sea2 = "Second World", Sea3 = "Third World"}
@@ -38,14 +37,14 @@ end
 
 getgenv().__NagaxCurrentWorld = sea
 getgenv().__NagaxCurrentWorldName = labels[sea]
-getgenv().__NagaxLoaderVersion = "1.0.0"
+getgenv().__NagaxLoaderVersion = "1.1.0"
 
 local queue = queue_on_teleport or queueonteleport or (syn and syn.queue_on_teleport)
 if type(queue) == "function" then
     pcall(queue, ("loadstring(game:HttpGet(%q))()"):format(LOADER_URL))
 end
 
-local url = BASE .. files[sea]
+local url = files[sea]
 local ok, source = pcall(function() return game:HttpGet(url, true) end)
 if not ok or type(source) ~= "string" or #source < 100 then
     warn("[Nagax Hub] Falha ao baixar " .. labels[sea] .. ": " .. tostring(source))
