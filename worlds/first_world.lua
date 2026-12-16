@@ -23399,7 +23399,9 @@ end,
 Fire = function(arg, arg2, arg3)
 local v24 = tbl13.GetValue(arg, arg3)
 local v25 = tbl13.GetKey(v24)
-if v25 == arg.Key then
+-- FarmWeapon must fire even when the user selects the current/default value.
+-- This is required for Melee, which is the default choice.
+if v25 == arg.Key and arg.Flag ~= "FarmWeapon" then
 return
 end
 arg.Key = v25
@@ -27605,26 +27607,99 @@ end)
 end
 tbl13.SkillRows(ui.SeaSkill, tbl2.skillWeaponLabels, "", "SkillHold", tbl12.pickedSkillKeys, tbl12.skillHoldSeconds, nil, function()
 end)
+local function windyEquipFarmWeapon(kind)
+local localPlayer = game:GetService("Players").LocalPlayer
+local character = localPlayer.Character
+local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+local backpack = localPlayer:FindFirstChildOfClass("Backpack")
+if not character or not humanoid then
+return false, "Character/Humanoid not ready"
+end
+
+local weaponType = kind == "Blox Fruit" and "Demon Fruit" or kind
+
+local function matches(tool)
+if not tool or not tool:IsA("Tool") then return false end
+if tool.ToolTip == kind then return true end
+return tool:GetAttribute("WeaponType") == weaponType
+end
+
+local function findLoaded()
+for _, container in ipairs({character, backpack}) do
+if container then
+for _, tool in ipairs(container:GetChildren()) do
+if matches(tool) then
+return tool
+end
+end
+end
+end
+return nil
+end
+
+local function equipLoaded(tool)
+if not tool then return false end
+if tool.Parent == character then return true end
+
+pcall(humanoid.UnequipTools, humanoid)
+task.wait()
+
+local ok, err = pcall(tbl.Equip, humanoid, tool)
+if not ok then
+ok, err = pcall(humanoid.EquipTool, humanoid, tool)
+end
+
+task.wait(0.15)
+return tool.Parent == character, err
+end
+
+-- First reuse the same backpack/character logic the farm already depends on.
+local tool = findLoaded() or fn38(kind)
+if tool then
+return equipLoaded(tool)
+end
+
+-- If the weapon is owned but stored, load it using the hub's own inventory logic,
+-- then equip the Tool that appears in Backpack.
+local inventory = nightZHub.GetInventory()
+for itemName, item in pairs(inventory or {}) do
+if item and item.Type == "Moveset" then
+local okData, weaponData = pcall(function()
+return nightZHub.GetCombat().combatUtil:GetWeaponData(itemName)
+end)
+if okData and type(weaponData) == "table" and weaponData.WeaponType == weaponType then
+if weaponType == "Melee" then
+nightZHub.Invoke("Buy" .. string.gsub(itemName, " ", ""))
+else
+nightZHub.Invoke("LoadItem", itemName)
+end
+
+for _ = 1, 15 do
+task.wait(0.1)
+tool = findLoaded() or fn38(kind)
+if tool then
+return equipLoaded(tool)
+end
+end
+end
+end
+end
+
+return false, "No matching owned weapon found"
+end
+
 tbl14.weapon = tbl13.Pick(ui.Section, "Weapon", "Vũ Khí", "FarmWeapon", { "Melee", "Sword", "Blox Fruit", "Gun" }, "Melee", function(arg)
 str = arg
 fn11()
 
--- Equip the selected farm weapon immediately.
--- The game exposes fruit tools as WeaponType = "Demon Fruit",
--- while the UI calls the option "Blox Fruit".
 task.spawn(function()
-local equipType = arg == "Blox Fruit" and "Demon Fruit" or arg
-local ok, result = pcall(fn7, equipType)
+local ok, equipped, reason = pcall(windyEquipFarmWeapon, arg)
 if not ok then
-warn("[Nagax Hub] Auto equip failed for " .. tostring(arg) .. ": " .. tostring(result))
-return
-end
-
--- fn7 returns false when it has just equipped a normal Tool.
--- Recheck once so NoHold/EquipEvent based weapons also settle correctly.
-if result == false then
-task.wait(0.08)
-pcall(fn7, equipType)
+warn("[Nagax Hub] Auto equip crashed for " .. tostring(arg) .. ": " .. tostring(equipped))
+elseif not equipped then
+warn("[Nagax Hub] Auto equip failed for " .. tostring(arg) .. ": " .. tostring(reason))
+else
+log("[Weapon] Selected and equipped " .. tostring(arg))
 end
 end)
 end)
