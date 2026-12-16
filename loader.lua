@@ -1,5 +1,5 @@
--- Nagax Hub | Loader por Mundo
--- Baixa somente o build do Mundo atual.
+-- Nagax Hub | World Loader
+-- Downloads only the build for the current World.
 
 local BASE = "https://raw.githubusercontent.com/DragonBRX/Nagax-hub/main/"
 local LOADER_URL = BASE .. "loader.lua"
@@ -24,15 +24,15 @@ local function detectWorld()
 end
 
 local files = {
-    Sea1 = "mundos/primeiro_mundo.lua",
-    Sea2 = "mundos/segundo_mundo.lua",
-    Sea3 = "mundos/terceiro_mundo.lua",
+    Sea1 = "worlds/first_world.lua",
+    Sea2 = "worlds/second_world.lua",
+    Sea3 = "worlds/third_world.lua",
 }
 
-local labels = {Sea1 = "Primeiro Mundo", Sea2 = "Segundo Mundo", Sea3 = "Terceiro Mundo"}
+local labels = {Sea1 = "First World", Sea2 = "Second World", Sea3 = "Third World"}
 local sea = detectWorld()
 if not sea then
-    warn("[Nagax Hub] Nao foi possivel identificar o Mundo atual.")
+    warn("[Nagax Hub] Nao foi possivel identificar o current World.")
     return
 end
 
