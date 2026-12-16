@@ -11460,7 +11460,23 @@ comboIndex = 0,
 }
 local v = WindySafeQuestTable()
 local data = WindySafeGuideData()
-local v23 = fn3(ReplicatedStorage.Util.Realm).getCurrentSeaAsync()
+local v23
+do
+local okSea, detectedSea = pcall(function()
+local util = ReplicatedStorage:FindFirstChild("Util")
+local realm = util and util:FindFirstChild("Realm")
+if realm then
+local mod = fn3(realm)
+if mod and type(mod.getCurrentSeaAsync) == "function" then
+return mod.getCurrentSeaAsync()
+end
+end
+end)
+v23 = okSea and detectedSea or nil
+if v23 ~= "Sea1" and v23 ~= "Sea2" and v23 ~= "Sea3" then
+v23 = WindyCurrentSea() or getgenv().__NagaxBuildWorld or "Sea1"
+end
+end
 local tbl26 = {}
 local tbl27 = {}
 local tbl28 = {}
@@ -20554,7 +20570,14 @@ end
 local nuBfFarm = {}
 log("[Farm] Start")
 getgenv().__NuBfFarm = nuBfFarm
-task.spawn(fn81, nuBfFarm)
+task.spawn(function()
+local okFarm, farmError = xpcall(fn81, tbl.Trace, nuBfFarm)
+if not okFarm and getgenv().__NuBfFarm == nuBfFarm then
+warn("[Nagax Farm] main loop crashed: " .. tostring(farmError))
+log("[Error] Auto Farm main loop crashed: " .. tostring(farmError))
+getgenv().__NuBfFarm = nil
+end
+end)
 end
 end
 local function fn60(arg)
