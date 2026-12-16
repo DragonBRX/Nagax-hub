@@ -2222,6 +2222,81 @@ end
 end
 return name
 end
+local function windyFallbackMoveStep(target, options)
+local localPlayer = game:GetService("Players").LocalPlayer
+local character = localPlayer.Character
+local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+local root = character and character:FindFirstChild("HumanoidRootPart")
+if not humanoid or not root or humanoid.Health <= 0 then
+return false
+end
+
+local targetPosition
+if typeof(target) == "Vector3" then
+targetPosition = target
+elseif typeof(target) == "CFrame" then
+targetPosition = target.Position
+elseif typeof(target) == "Instance" then
+if target:IsA("BasePart") then
+targetPosition = target.Position
+elseif target:IsA("Model") then
+local targetRoot = target:FindFirstChild("HumanoidRootPart") or target:FindFirstChildWhichIsA("BasePart")
+targetPosition = targetRoot and targetRoot.Position or target:GetPivot().Position
+end
+end
+if not targetPosition then
+return false
+end
+
+options = type(options) == "table" and options or {}
+targetPosition = targetPosition + Vector3.new(0, tonumber(options.Height) or 0, 0)
+local delta = targetPosition - root.Position
+local distance = delta.Magnitude
+if distance <= 3 then
+root.AssemblyLinearVelocity = Vector3.zero
+return true
+end
+
+local speed = tonumber(options.Speed) or tonumber(tbl8.TweenSpeed) or 250
+local step = math.min(distance, math.max(speed * 0.28, 18))
+local nextPosition = root.Position + delta.Unit * step
+local flat = Vector3.new(delta.X, 0, delta.Z)
+local look = flat.Magnitude > 0.01 and flat.Unit or root.CFrame.LookVector
+root.AssemblyLinearVelocity = Vector3.zero
+root.AssemblyAngularVelocity = Vector3.zero
+root.CFrame = CFrame.lookAt(nextPosition, nextPosition + look)
+return true
+end
+
+local function windyStartMove(target, options, root, targetPosition, distance)
+local handle, err = v3(target, options)
+if not handle then
+windyFallbackMoveStep(target, options)
+return true, err
+end
+
+-- Some executors accept the movement controller but never advance its physics.
+-- Keep the original controller first, then nudge with the same target only when it is visibly stalled.
+if root and targetPosition and (tonumber(distance) or 0) > 12 then
+local now = os.clock()
+if now - (tbl.__NagaxMoveWatchAt or 0) >= 0.35 then
+tbl.__NagaxMoveWatchAt = now
+local startPosition = root.Position
+local expectedTarget = targetPosition
+task.delay(0.28, function()
+local lp = game:GetService("Players").LocalPlayer
+local currentRoot = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart")
+if not currentRoot or not currentRoot.Parent then return end
+if not getgenv().__NuBfFarm then return end
+if (currentRoot.Position - startPosition).Magnitude < 0.75 and (expectedTarget - currentRoot.Position).Magnitude > 10 then
+windyFallbackMoveStep(target, options)
+end
+end)
+end
+end
+return handle
+end
+
 fn30 = function(arg, arg2)
 local character = game:GetService("Players").LocalPlayer.Character
 character = character and character:FindFirstChild("HumanoidRootPart")
@@ -2266,7 +2341,7 @@ v = min
 v23 = tweenSpeed
 n2 = 250
 arg2.Speed = v(v23, n2)
-return v3(arg, arg2)
+return windyStartMove(arg, arg2, character, position, magnitude)
 else
 v = min
 v23 = tweenSpeed
@@ -2279,10 +2354,10 @@ v = min
 v23 = tweenSpeed
 n2 = 250
 arg2.Speed = v(v23, n2)
-return v3(arg, arg2)
+return windyStartMove(arg, arg2, character, position, magnitude)
 end
 arg2.Speed = v(v23, n2)
-return v3(arg, arg2)
+return windyStartMove(arg, arg2, character, position, magnitude)
 end
 tbl.Approach = function(arg, arg2, arg3)
 local n2 = os.clock() + arg3
@@ -2975,6 +3050,12 @@ end
 end
 return nil
 end
+local function windyToolMatchesKind(tool, kind)
+if not tool or not tool:IsA("Tool") then return false end
+if tool:GetAttribute("WeaponType") == kind then return true end
+local tooltipKind = kind == "Demon Fruit" and "Blox Fruit" or kind
+return tool.ToolTip == tooltipKind
+end
 fn7 = function(arg)
 local localPlayer = game:GetService("Players").LocalPlayer
 local character = localPlayer.Character
@@ -2985,7 +3066,7 @@ local tool = character:FindFirstChildOfClass("Tool")
 local v
 if tool then
 v = humanoid
-if tool:GetAttribute("WeaponType") == arg then
+if windyToolMatchesKind(tool, arg) then
 tbl.HeldAt = os.clock()
 if tbl.NoHoldItem then
 tbl.NoHoldEquip(nil)
@@ -3010,13 +3091,20 @@ children = {}
 end
 for _, v24 in children do
 if v24:IsA("Tool") then
-if v24:GetAttribute("WeaponType") == arg then
+if windyToolMatchesKind(v24, arg) then
 local v25 = log
 local str4 = ("[Weapon] Equip %*"):format(v24.Name)
 v25(str4)
 v23:EquipTool(v24)
 return false
 end
+end
+end
+if type(tbl.EquipSelectedFarmWeapon) == "function" then
+local uiKind = arg == "Demon Fruit" and "Blox Fruit" or arg
+local okEquip, equipped = pcall(tbl.EquipSelectedFarmWeapon, uiKind)
+if okEquip and equipped then
+return false
 end
 end
 return nil
@@ -20195,6 +20283,126 @@ return
 end
 end
 end
+local function windyLegacyLevelStep()
+if not flag or str2 ~= "Level" then
+return false
+end
+
+local character = localPlayer.Character
+local alive, humanoid, root = fn5(character)
+if not alive or not root then
+fn82("Wait Character")
+cframe = nil
+task.wait(0.15)
+return true
+end
+
+local levelObj = localPlayer:FindFirstChild("Data") and localPlayer.Data:FindFirstChild("Level")
+local level = levelObj and tonumber(levelObj.Value) or 0
+local sea = WindyCurrentSea() or v23
+local quest = WindyLegacyQuestByLevel(level, sea)
+if not quest then
+return false
+end
+
+local main = localPlayer:FindFirstChildOfClass("PlayerGui")
+main = main and main:FindFirstChild("Main")
+local questGui = main and main:FindFirstChild("Quest")
+local questTitle = ""
+pcall(function()
+questTitle = tostring(questGui.Container.QuestTitle.Title.Text)
+end)
+local questVisible = questGui and questGui.Visible == true
+local questMatches = questVisible and (questTitle == "" or string.find(string.lower(questTitle), string.lower(quest.NameMon), 1, true) ~= nil)
+
+if not questMatches then
+cframe = nil
+v24 = nil
+if questVisible then
+pcall(tbl.Invoke, "AbandonQuest")
+task.wait(0.12)
+end
+
+local giverPosition = quest.CFrameQuest.Position
+if (giverPosition - root.Position).Magnitude > 14 then
+fn82("Quest " .. quest.NameMon)
+fn30(giverPosition + Vector3.new(0, 3, 0), { Height = 0, SmoothTime = 0 })
+task.wait(0.08)
+return true
+end
+
+v3(nil)
+fn82("Start Quest " .. quest.NameMon)
+tbl.Invoke("StartQuest", quest.NameQuest, quest.LevelQuest)
+task.wait(0.35)
+return true
+end
+
+local target, targetRoot
+local nearest = math.huge
+local enemies = v4:FindFirstChild("Enemies")
+if enemies then
+for _, mob in ipairs(enemies:GetChildren()) do
+if mob.Name == quest.NameMon then
+local mobAlive, _, mobRoot = fn5(mob)
+if mobAlive and mobRoot then
+local distance = (mobRoot.Position - root.Position).Magnitude
+if distance < nearest then
+nearest = distance
+target = mob
+targetRoot = mobRoot
+end
+end
+end
+end
+end
+
+if not target then
+cframe = nil
+v24 = quest.NameMon
+fn82("Find " .. quest.NameMon)
+fn30(quest.CFrameMon.Position + Vector3.new(0, 25, 0), { Height = 0, SmoothTime = 0 })
+task.wait(0.1)
+return true
+end
+
+cframe = targetRoot.CFrame
+v24 = quest.NameMon
+fn82("Farm " .. quest.NameMon)
+
+-- Reuse the original dodge/follow helper when available.
+if tbl24 and type(tbl24.Follow) == "function" then
+tbl24.Follow(target)
+else
+fn30(target, { Height = math.max(tonumber(tbl8.FarmY) or 15, 15), SmoothTime = 0 })
+end
+
+if (targetRoot.Position - root.Position).Magnitude <= 100 then
+local weaponKind = str == "Blox Fruit" and "Demon Fruit" or str
+local equipped = fn7(weaponKind)
+if equipped == nil and type(tbl.EquipSelectedFarmWeapon) == "function" then
+pcall(tbl.EquipSelectedFarmWeapon, str)
+task.wait(0.1)
+return true
+elseif equipped == false then
+task.wait(0.08)
+return true
+end
+
+fn36(root)
+local okAttack, attackDelay = pcall(fn18, tbl25, target, { target })
+if okAttack then
+task.wait(tonumber(attackDelay) or 0.1)
+else
+warn("[Nagax Farm] attack fallback: " .. tostring(attackDelay))
+task.wait(0.15)
+end
+else
+task.wait(0.05)
+end
+return true
+end
+
 local str4
 if v18 then
 str4 = " Boss " .. v18
@@ -20233,7 +20441,12 @@ flag8 = true
 v34 = nil
 v35 = v36
 else
-local ok, result = xpcall(fn121, tbl.Trace)
+local ok, result
+if flag and str2 == "Level" then
+ok, result = xpcall(windyLegacyLevelStep, tbl.Trace)
+else
+ok, result = xpcall(fn121, tbl.Trace)
+end
 local v36 = now
 flag8 = ok
 v34 = result
@@ -27333,6 +27546,12 @@ end
 end
 tbl.StopSeaEvent(arg)
 fn59()
+-- Nagax: equip the selected farm weapon when Auto Farm starts.
+if arg and type(tbl.EquipSelectedFarmWeapon) == "function" then
+task.spawn(function()
+pcall(tbl.EquipSelectedFarmWeapon, str)
+end)
+end
 fn11()
 end)
 if not ok then
@@ -27683,6 +27902,7 @@ end
 
 return false, "No matching owned weapon found"
 end
+tbl.EquipSelectedFarmWeapon = windyEquipFarmWeapon
 
 tbl14.weapon = tbl13.Pick(ui.Section, "Weapon", "Vũ Khí", "FarmWeapon", { "Melee", "Sword", "Blox Fruit", "Gun" }, "Melee", function(arg)
 str = arg
