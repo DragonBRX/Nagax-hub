@@ -353,7 +353,7 @@ end
 local NAGAX_UI_URL = "https://raw.githubusercontent.com/DragonBRX/Nagax-hub/main/ui/NagaxLib.lua"
 local function WindyLoadRedz()
 local ok, lib = pcall(function()
-return loadstring(game:HttpGet(NAGAX_UI_URL, true))()
+return loadstring(game:HttpGet(NAGAX_UI_URL))()
 end)
 if ok and type(lib) == "table" and type(lib.MakeWindow) == "function" then
 return lib
