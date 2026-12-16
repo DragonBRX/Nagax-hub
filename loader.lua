@@ -37,7 +37,7 @@ end
 
 getgenv().__NagaxCurrentWorld = sea
 getgenv().__NagaxCurrentWorldName = labels[sea]
-getgenv().__NagaxLoaderVersion = "1.1.0"
+getgenv().__NagaxLoaderVersion = "1.1.1"
 
 local queue = queue_on_teleport or queueonteleport or (syn and syn.queue_on_teleport)
 if type(queue) == "function" then
@@ -45,17 +45,9 @@ if type(queue) == "function" then
 end
 
 local url = files[sea]
-local ok, source = pcall(function() return game:HttpGet(url) end)
-if not ok or type(source) ~= "string" or #source < 100 then
-    warn("[Nagax Hub] Falha ao baixar " .. labels[sea] .. ": " .. tostring(source))
-    return
+local ran, runErr = pcall(function()
+    loadstring(game:HttpGet(url))()
+end)
+if not ran then
+    warn("[Nagax Hub] Erro em " .. labels[sea] .. ": " .. tostring(runErr))
 end
-
-local chunk, err = loadstring(source)
-if not chunk then
-    warn("[Nagax Hub] Falha ao compilar " .. labels[sea] .. ": " .. tostring(err))
-    return
-end
-
-local ran, runErr = pcall(chunk)
-if not ran then warn("[Nagax Hub] Erro em " .. labels[sea] .. ": " .. tostring(runErr)) end
