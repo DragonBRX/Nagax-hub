@@ -45,7 +45,7 @@ if type(queue) == "function" then
 end
 
 local url = files[sea]
-local ok, source = pcall(function() return game:HttpGet(url, true) end)
+local ok, source = pcall(function() return game:HttpGet(url) end)
 if not ok or type(source) ~= "string" or #source < 100 then
     warn("[Nagax Hub] Falha ao baixar " .. labels[sea] .. ": " .. tostring(source))
     return
