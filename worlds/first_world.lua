@@ -23207,10 +23207,9 @@ arg2 = arg()
 end)
 flag5 = true
 end)
-if not flag5 then
-repeat
-task.wait()
-until flag5
+local deadline = os.clock() + 5
+while not flag5 and os.clock() < deadline do
+task.wait(0.05)
 end
 return arg2
 end
@@ -23288,7 +23287,15 @@ return tbl27[arg] < tbl27[arg2]
 end)
 return tbl26
 end
-v9 = tbl.ReadFruitOptions()
+do
+local okFruit, fruitOptions = pcall(tbl.ReadFruitOptions)
+if okFruit and type(fruitOptions) == "table" then
+v9 = fruitOptions
+else
+v9 = {}
+warn("[Nagax Hub] Fruit options skipped during startup: " .. tostring(fruitOptions))
+end
+end
 v10 = nil
 pcall(function()
 local str4 = tbl.Folder .. "/Language.json"
@@ -57554,6 +57561,10 @@ end)
 if not okN then
 WindyLoader:Set("Erro ao carregar uma parte do motor. A interface disponível será mantida.", 96)
 warn("[WindyHub] modern engine: " .. tostring(errN))
+pcall(function()
+if BootstrapStatus then setBootstrapObject(BootstrapStatus, "ERRO NO MOTOR") end
+if BootstrapDetail then setBootstrapObject(BootstrapDetail, tostring(errN):sub(1, 500)) end
+end)
 pcall(function()
 getgenv().__WindyNightBridge.Notify({Title = "Windy load error", Content = tostring(errN):sub(1, 220), Duration = 10})
 end)
