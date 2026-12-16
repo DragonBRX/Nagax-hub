@@ -336,21 +336,15 @@ WindyGuideFallback.QuestData = nil
 end
 return WindyGuideFallback
 end
-local REDZ_URLS = {
-"https://raw.githubusercontent.com/LongHip12/LonelyLib/refs/heads/main/RedzLib-1.lua%20(1).txt",
-"https://pastefy.app/Nm2uyXa3/raw",
-"https://pastefy.app/wucko9n3/raw",
-}
+local NAGAX_UI_URL = "https://raw.githubusercontent.com/DragonBRX/Nagax-hub/main/ui/NagaxLib.lua"
 local function WindyLoadRedz()
-for _, url in ipairs(REDZ_URLS) do
 local ok, lib = pcall(function()
-return loadstring(game:HttpGet(url))()
+return loadstring(game:HttpGet(NAGAX_UI_URL, true))()
 end)
 if ok and type(lib) == "table" and type(lib.MakeWindow) == "function" then
 return lib
 end
-end
-error("Windy Hub: Redz UI library could not be loaded")
+error("Nagax Hub: local NagaxLib could not be loaded: " .. tostring(lib))
 end
 local WindyNightLib
 do
@@ -359,7 +353,7 @@ local Players = game:GetService("Players")
 WindyLoader:Set("Carregando biblioteca da interface...", 10)
 local Redz = WindyLoadRedz()
 WindyLoader:Set("Criando janela principal...", 15)
-local Win = Redz:MakeWindow({Title = "Windy Hub", SubTitle = "Blox Fruits", SaveFolder = "Windy Hub"})
+local Win = Redz:MakeWindow({Title = "Nagax Hub", SubTitle = "Blox Fruits", SaveFolder = "Nagax Hub"})
 local BootstrapTab, BootstrapStatus, BootstrapDetail
 pcall(function()
 BootstrapTab = Win:MakeTab({Name = "Loading", Icon = "info"})
