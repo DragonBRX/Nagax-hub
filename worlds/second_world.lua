@@ -786,6 +786,7 @@ getgenv().__WindyNightBridge = W
 end
 local function WindyNightMain()
 WindyLoader:Set("Inicializando o motor automático...", 22)
+pcall(function() if getgenv().__WindyNightBridge then getgenv().__WindyNightBridge.UpdateBootstrap("Etapa 1/4 - preparando motor...") end end)
 local genv = getgenv()
 local HttpService = game:GetService("HttpService")
 local v2 = {Valid = true, Details = {}}
@@ -1563,6 +1564,7 @@ end
 end)
 end
 WindyCold:RefreshProfile()
+pcall(function() if getgenv().__WindyNightBridge then getgenv().__WindyNightBridge.UpdateBootstrap("Etapa 2/4 - jogo pronto, lendo dados...") end end)
 pcall(function()
 if getgenv().__WindyNightBridge and getgenv().__WindyNightBridge.UpdateBootstrap then
 getgenv().__WindyNightBridge.UpdateBootstrap(("Nível %s • atual %s • alvo %s • %s • tudo OFF"):format(tostring(WindyCold.Level), tostring(WindyCold.CurrentSea), tostring(WindyCold.Sea), tostring(WindyCold.ProgressionMode)))
@@ -23283,6 +23285,7 @@ return tbl27[arg] < tbl27[arg2]
 end)
 return tbl26
 end
+pcall(function() if getgenv().__WindyNightBridge then getgenv().__WindyNightBridge.UpdateBootstrap("Etapa 3/4 - lendo opções de frutas...") end end)
 do
 local okFruit, fruitOptions = pcall(tbl.ReadFruitOptions)
 if okFruit and type(fruitOptions) == "table" then
@@ -23311,6 +23314,7 @@ end
 if getgenv().__NightHubBfZ then
 pcall(getgenv().__NightHubBfZ.Destroy)
 end
+pcall(function() if getgenv().__WindyNightBridge then getgenv().__WindyNightBridge.UpdateBootstrap("Etapa 4/4 - montando abas...") end end)
 v11 = v16.CreateWindow({
 Title = "NIGHT HUB",
 SubTitle = "B L O X  F R U I T S",
