@@ -1553,9 +1553,18 @@ tbl.LoadStart = os.clock()
 if not tbl.IsGameReady() then
 log("[Load] Waiting For Game")
 end
-while not tbl.IsGameReady() do
+local __nagaxReadyDeadline = os.clock() + 8
+while not tbl.IsGameReady() and os.clock() < __nagaxReadyDeadline do
 tbl.PickMarines()
 task.wait(0.5)
+end
+if not tbl.IsGameReady() then
+warn("[Nagax Hub] Game readiness check timed out; continuing UI startup.")
+pcall(function()
+if getgenv().__WindyNightBridge and getgenv().__WindyNightBridge.UpdateBootstrap then
+getgenv().__WindyNightBridge.UpdateBootstrap("Game ready timeout - continuando menus...")
+end
+end)
 end
 WindyCold:RefreshProfile()
 pcall(function()
